@@ -1,5 +1,7 @@
 # 阡理 Qianli
 
+
+![License: MIT](https://img.shields.io/badge/License-MIT-2f7a52) ![Node](https://img.shields.io/badge/Node-%E2%89%A518-3c873a) ![Deps](https://img.shields.io/badge/runtime%20deps-0-blue) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
 > 论文降重 · 降 AIGC 的本地工作台。整篇原文对照、逐句给理由、可一键压到底，全程不出本机（除了你自己填的大模型接口）。
 
 阡理是一个跑在自己电脑上的网页应用：左边贴论文，中间逐句改写，右边看诊断。它的目标不是「一键骗过检测」，而是把**为什么像机器写的、怎么改才像人写的**摊开给你看，改完自己判断要不要采纳。
