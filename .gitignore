@@ -1,0 +1,19 @@
+# 依赖与构建产物
+node_modules/
+release/
+runtime/
+desktop/*.exe
+build/
+
+# 本地数据与密钥（绝不提交）
+data/config.json
+data/corpus.json
+data/corpus/
+data/calibration.json
+data/server.log
+*.bak
+*.bak_*
+
+# 系统文件
+Thumbs.db
+.DS_Store

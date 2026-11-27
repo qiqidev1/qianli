@@ -1,0 +1,11 @@
+{
+  "llm": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "model": "deepseek-reasoner",
+    "apiKey": "",
+    "llmPool": [
+      "deepseek-reasoner",
+      "deepseek-chat"
+    ]
+  }
+}

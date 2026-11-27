@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>阡理 · 本地仿真检测页</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; font: 15px/1.7 -apple-system, "Microsoft YaHei", sans-serif; background:#f4f2ec; color:#22271f; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 22px 60px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:#e8efe9; color:#2f6b4f; margin-bottom:16px; }
+  textarea { width:100%; height:220px; padding:12px; border:1px solid #d6d2c6; border-radius:10px; font: 13px/1.7 "Microsoft YaHei", sans-serif; resize:vertical; background:#fff; }
+  .row { display:flex; gap:10px; align-items:center; margin-top:14px; }
+  button { padding:9px 20px; border-radius:9px; border:1px solid #2f6b4f; background:#2f6b4f; color:#fff; font-size:14px; cursor:pointer; }
+  button:disabled { background:#b9c4bd; border-color:#b9c4bd; cursor:progress; }
+  #panel { margin-top:22px; display:none; }
+  #panel.on { display:block; }
+  .card { background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:16px 18px; }
+  .kv { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed #ece7db; font-size:14px; }
+  .kv:last-child { border-bottom:0; }
+  .kv b { font-variant-numeric: tabular-nums; }
+  .bad { color:#b23a32; } .good { color:#2f6b4f; }
+  .hint { font-size:12px; color:#7a8076; margin-top:14px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>仿平台检测报告页</h1>
+  <div class="tag">本地仿真 · 不联网 · 不花额度</div>
+
+  <textarea id="paper" placeholder="把要“检测”的论文粘到这里……"></textarea>
+
+  <div class="row">
+    <button id="go">开始检测</button>
+    <span class="hint" id="status">等待提交</span>
+  </div>
+
+  <div id="panel">
+    <div class="card">
+      <div class="kv"><span>总文字复制比</span><b id="dup">—</b></div>
+      <div class="kv"><span>去除引用文献复制比</span><b id="dupx">—</b></div>
+      <div class="kv"><span>疑似AIGC生成内容占比</span><b id="aigc">—</b></div>
+      <div class="kv"><span>检测字数</span><b id="chars">—</b></div>
+      <div class="kv"><span>报告编号</span><b id="sn">—</b></div>
+    </div>
+  </div>
+
+  <p class="hint">
+    这是阡理自带的演练页：用来验证「把成稿填进来 → 点提交 → 读回数字」整条链路，<br>
+    演示用，数字是按字数算出来的假值，<b>不代表任何真实检测结果</b>。
+  </p>
+</div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  $('#go').addEventListener('click', () => {
+    const text = $('#paper').value.trim();
+    if (!text) { $('#status').textContent = '先粘一段文字'; return; }
+    $('#go').disabled = true;
+    $('#status').textContent = '检测中…（仿真 2 秒出结果）';
+    setTimeout(() => {
+      // 假数字：字数越多、套话越多，分越高（只为演示，不是算法）
+      const n = text.length;
+      const cliche = (text.match(/值得注意的是|综上所述|随着|首先|其次|最后|具有重要意义|不容忽视/g) || []).length;
+      const aigc = Math.min(99, Math.max(1, Math.round(6 + cliche * 3.1 + (n / 100))));
+      const dup = Math.min(99, Math.max(0, Math.round(2 + cliche * 1.4)));
+      $('#dup').textContent = dup + '%';
+      $('#dupx').textContent = Math.max(0, dup - 3) + '%';
+      $('#aigc').textContent = aigc + '%';
+      $('#chars').textContent = n + ' 字';
+      $('#sn').textContent = 'MOCK-' + Date.now().toString(36).toUpperCase();
+      $('#panel').classList.add('on');
+      $('#status').textContent = '检测完成（仿真）';
+      $('#go').disabled = false;
+    }, 2000);
+  });
+</script>
+</body>
+</html>

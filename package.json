@@ -1,0 +1,23 @@
+{
+    "scripts":  {
+                    "start":  "node server.mjs",
+                    "test":  "node test/api.mjs"
+                },
+    "description":  "论文降重 · 降 AIGC 的本地工作台：整篇原文对照、逐句可解释改写、循环压到底",
+    "type":  "module",
+    "version":  "1.0.0",
+    "engines":  {
+                    "node":  "\u003e=18"
+                },
+    "name":  "qianli",
+    "main":  "server.mjs",
+    "license":  "MIT",
+    "keywords":  [
+                     "aigc",
+                     "rewrite",
+                     "chinese",
+                     "thesis",
+                     "writing-assistant",
+                     "local-first"
+                 ]
+}

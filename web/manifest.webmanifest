@@ -1,0 +1,16 @@
+{
+  "name": "阡理 Qianli · 论文降重降 AIGC",
+  "short_name": "阡理",
+  "description": "论文降重 · 降 AIGC 双降工作台",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f5ef",
+  "theme_color": "#1b3f34",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="alternate icon" href="/favicon.ico">
+    <title>阡理 Qianli · 论文降重降 AIGC 工作台</title>
+<link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="阡理">
+  <meta name="theme-color" content="#1b3f34">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">阡</span>
+      <div class="brand-txt">
+        <h1>阡理 <em>Qianli</em></h1>
+        <p>论文降重 · 降 AIGC · 双降工作台</p>
+      </div>
+    </div>
+    <div class="topctrl">
+      <label class="field">
+      </label>
+      <div class="field">
+        <span>处理模式</span>
+        <div class="seg" id="mode">
+          
+          <button type="button" data-v="ai">降 AIGC</button>
+          <button type="button" data-v="both" class="on">降AIGC + 改写</button>
+          <button type="button" data-v="rw">改写</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>改写深度</span>
+        <div class="seg" id="level">
+          <button type="button" data-v="1">① 轻度 30%</button>
+          <button type="button" data-v="2" class="on">② 中度 60%</button>
+          <button type="button" data-v="3">③ 重度 90%</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="cols">
+
+    <!-- ───────── 左：输入 ───────── -->
+    <section class="col col-input">
+      <div class="col-head">
+        <h2>① 原文</h2>
+        <div class="col-head-act">
+          <button id="btnSample" class="ghost" type="button">示例</button>
+            <button id="btnImport" class="ghost" type="button" title="支持 docx / pptx / xlsx / txt / md">导入文件</button>
+            <input type="file" id="fileInput" accept=".docx,.pptx,.xlsx,.txt,.md,.csv,.json" hidden>
+          <button id="btnClear" class="ghost" type="button">清空</button>
+        </div>
+      </div>
+
+      <textarea id="input" placeholder="把论文正文粘贴到这里……&#10;&#10;支持一次粘贴上万字，按段落自动切分、逐句对照。&#10;红色句 = 高危（必改），黄色句 = 可疑（建议改）。"></textarea>
+
+      <div class="input-foot">
+        <span id="charCount">0 字</span>
+        <span id="sentCount">0 句</span>
+        <label class="chk"><input type="checkbox" id="keepTerms" checked> 保护专业术语</label>
+        <label class="chk"><input type="checkbox" id="keepMeaning" checked> 保护原文意思</label>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnRun" class="primary big" type="button">一键降重 + 降 AI</button>
+        <button id="btnAnalyze" class="ghost" type="button">只检测</button>
+        <button id="btnLoop" class="ghost" type="button" title="一轮一轮往下压，降不动会提示">循环降 AI</button>
+            <button id="btnBest" class="ghost" type="button" title="本地 + 所有已配置 key 的模型轮流压，取最低分">全模型压到底</button>
+      </div>
+
+      
+
+      <div class="panel">
+        <div class="panel-head" data-toggle="llm">
+          <h3>智能改写引擎（可选）</h3><span class="caret">▾</span>
+        </div>
+        <div class="panel-body" id="llmPanel">
+          <p class="hint">离线规则引擎负责"删套话 / 拆长句 / 破模板"，安全但保守。想改得更像人写，接一个大模型。</p>
+          <div class="row">
+            <select id="preset">
+              <option value="deepseek">DeepSeek（推荐）</option>
+              <option value="qwen">通义千问</option>
+              <option value="zhipu">智谱 GLM</option>
+              <option value="kimi">Kimi</option>
+              <option value="ollama">本地 Ollama</option>
+            </select>
+            <button id="btnProbe" class="ghost" type="button">测连通</button>
+          </div>
+          <input id="baseUrl" placeholder="Base URL">
+          <input id="model" placeholder="模型名">
+          <input id="apiKey" type="password" placeholder="API Key（只存本机 data/config.json）">
+          <div class="btn-row">
+            <button id="btnSaveCfg" class="ghost" type="button">保存配置</button>
+            <button id="btnLLM" class="primary" type="button">用大模型精改</button>
+          </div>
+          <p class="hint small" id="probeMsg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 中：逐句对照 ───────── -->
+    <section class="col col-work">
+      <div class="col-head">
+        <h2>② 逐句改写</h2>
+        <div class="seg seg-sm" id="workView" style="margin-left:10px">
+          <button type="button" data-v="cards" class="on">逐句改写</button>
+          <button type="button" data-v="doc">原文版</button>
+        </div>
+        <div class="col-head-act">
+          <button id="btnAcceptAll" class="ghost" type="button">全部采纳</button>
+          <button id="btnRevertAll" class="ghost" type="button">全部还原</button>
+          <span class="pill" id="workStat">等待检测</span>
+        </div>
+      </div>
+
+      <div id="empty" class="empty">
+        <div class="empty-art">阡</div>
+        <p>左边粘一段论文，点「一键降重 + 降 AI」</p>
+        <p class="hint">每一句都会给出：为什么可疑 → 怎么改 → 改完什么样，可逐句采纳，也可整篇导出 Word。</p>
+      </div>
+
+      <div id="items" class="items"></div>
+
+      <div id="docView" class="doc-view" hidden>
+        <p class="hint small">整篇原文对照：标红句子是本地判定「像机器写的」，标红句下面挂的是改写后的版本。</p>
+        <div id="docBody" class="doc-body"></div>
+      </div>
+    </section>
+
+    <!-- ───────── 右：诊断与导出 ───────── -->
+    <section class="col col-side">
+      <div class="col-head"><h2>③ 诊断</h2></div>
+
+      <div class="cards">
+        <div class="card ai">
+          <div class="card-k">AI 特征值</div>
+          <div class="card-v"><span id="aiNow">—</span><small>/100</small></div>
+          <div class="bar"><i id="aiBar"></i></div>
+          <div class="card-sub" id="aiSub">未检测</div>
+        </div>
+      </div>
+
+      <div class="panel flat">
+        <h3 class="mini-head">改写前后</h3>
+        <table class="cmp">
+          <thead><tr><th></th><th>原文</th><th>改写</th><th>变化</th></tr></thead>
+          <tbody id="cmpBody">
+            <tr><td>AI</td><td id="cBeforeAI">—</td><td id="cAfterAI">—</td><td id="cDeltaAI">—</td></tr>
+            <tr><td>字数</td><td id="cBeforeCh">—</td><td id="cAfterCh">—</td><td id="cDeltaCh">—</td></tr>
+            <tr><td>高危</td><td id="cBeforeRisk">—</td><td id="cAfterRisk">—</td><td id="cDeltaRisk">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel flat">
+        <h3 class="mini-head">高危句清单</h3>
+        <ul id="riskList" class="risk-list"><li class="hint">暂无</li></ul>
+      </div>
+
+      <div class="panel flat">
+        <h3 class="mini-head">导出</h3>
+        <div class="btn-row">
+          <button id="btnDocx" class="primary" type="button">导出 Word（红绿对照）</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnTxt" class="ghost" type="button">导出纯文本</button>
+          <button id="btnCopy" class="ghost" type="button">复制成稿</button>
+        </div>
+        <p class="hint small">Word 里红色=原句、绿色=改写句，便于导师审阅与自查留痕。</p>
+      </div>
+
+      <div class="panel flat">
+        <h3 class="mini-head">免费路线：网页版大模型</h3>
+        <p class="hint small">没有 API Key 也能用：复制下面这段提示词，粘到网页版大模型里跑，把返回的 JSON 贴回来即可。</p>
+        <div class="btn-row">
+          <button id="btnPrompt" class="ghost" type="button">复制提示词</button>
+          <button id="btnPaste" class="ghost" type="button">贴回结果</button>
+        </div>
+      </div>
+
+      <div class="panel flat" id="bridgePanel" style="display:none" hidden>
+        <h3 class="mini-head">平台桥 · 直接接管检测窗口</h3>
+        <p class="hint small">用 CDP 接管你<b>自己已登录</b>的浏览器（需用 <code>--remote-debugging-port=9222</code> 启动）。阡理不碰账号密码、不读 cookie、<b>永不替你按提交</b>。</p>
+        <div class="kv-line"><span>连接状态</span><b id="bridgeState">未连接</b></div>
+        <select id="bridgeSite" class="wide"></select>
+        <div class="btn-row">
+          <button id="btnBridgeProbe" class="ghost" type="button">探测浏览器</button>
+          <button id="btnBridgeInspect" class="ghost" type="button">看当前页</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnBridgeFill" class="primary" type="button">把成稿填进去</button>
+          <button id="btnBridgeRead" class="ghost" type="button">读报告数字</button>
+        </div>
+        <div class="btn-row">
+          <label class="chk"><input type="checkbox" id="bridgeConfirm"> 我确认已核对内容与费用</label>
+        </div>
+        <div class="btn-row">
+          <button id="btnBridgeSubmit" class="danger" type="button" disabled>提交并等结果（消耗额度）</button>
+        </div>
+        <div id="bridgeResult" class="bridge-result">还没连接浏览器。</div>
+      </div>
+
+      <div class="panel flat" id="calPanel">
+        <h3 class="mini-head">报告解析 · 用官方数字校准本地尺子</h3>
+        <p class="hint small">把平台报告（PDF 里复制的文字、网页另存、OCR 结果都行）粘进来，阡理抓出官方 AIGC 率与复制比，存成该平台的标定样本。</p>
+        <textarea id="reportText" class="mini" placeholder="粘贴报告文字，例如：&#10;总文字复制比：12.4%&#10;疑似AIGC生成内容占比：38.6%"></textarea>
+        <div class="btn-row">
+          <button id="btnReportParse" class="ghost" type="button">解析报告</button>
+          <button id="btnReportSample" class="ghost" type="button">存为标定样本</button>
+        </div>
+        <div id="reportResult" class="report-result">还没有解析。</div>
+      </div>
+
+      <p class="disclaim">阡理的分数是本地启发式估算，用来看"哪句像机器写的、改完有没有变好"，<b>不等同知网 / 维普 / 朱雀等平台的官方检测结果</b>。正式提交前请以平台官方报告为准。</p>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="modal" class="modal hide">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="modalTitle">提示词</h3><button id="modalClose" class="ghost" type="button">关闭</button></div>
+      <textarea id="modalText" spellcheck="false"></textarea>
+      <div class="modal-foot">
+        <button id="modalCopy" class="primary" type="button">复制</button>
+        <button id="modalApply" class="ghost" type="button">应用</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
